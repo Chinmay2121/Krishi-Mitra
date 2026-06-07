@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Farmers - KRISHI MITRA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #a8e6cf 0%, #dcedc1 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #2c5f2d;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .nav-buttons {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-buttons a {
+            display: inline-block;
+            padding: 12px 30px;
+            margin: 0 10px;
+            background: #2c5f2d;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nav-buttons a:hover {
+            background: #1a3d1c;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            font-size: 1.5em;
+            color: #2c5f2d;
+        }
+
+        .farmers-container {
+            display: grid;
+            gap: 25px;
+        }
+
+        .farmer-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .farmer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .farmer-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #a8e6cf;
+        }
+
+        .farmer-icon {
+            font-size: 3em;
+            margin-right: 20px;
+        }
+
+        .farmer-name {
+            flex: 1;
+        }
+
+        .farmer-name h2 {
+            color: #2c5f2d;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .farmer-name p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .farmer-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .detail-item {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #a8e6cf;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #2c5f2d;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: #333;
+            font-size: 1em;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+            font-size: 1.3em;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stats-box {
+            background: #2c5f2d;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stats-number {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stats-label {
+            font-size: 1.2em;
+        }
+
+        .invest-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #2c5f2d 0%, #4a7c59 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .invest-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(44, 95, 45, 0.3);
+        }
+
+        .no-profile-notice {
+            background: #fff3cd;
+            color: #856404;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌾 Registered Farmers</h1>
+        
+        <div class="nav-buttons">
+            <a href="/farmerhome">← Back to Home</a>
+            <a href="/view-investors">View Investors</a>
+            <a href="/logout">Logout</a>
+        </div>
+
+        <div class="stats-box">
+            <div class="stats-number" id="totalFarmers">0</div>
+            <div class="stats-label">Total Registered Farmers</div>
+        </div>
+
+        <div id="farmersLoading" class="loading">Loading farmers data...</div>
+        <div id="farmersContainer" class="farmers-container" style="display: none;"></div>
+    </div>
+
+    <script>
+        async function loadFarmers() {
+            try {
+                const response = await fetch('/api/farmers');
+                const data = await response.json();
+                
+                document.getElementById('totalFarmers').textContent = data.farmers.length;
+
+                const container = document.getElementById('farmersContainer');
+                
+                if (data.farmers.length === 0) {
+                    container.innerHTML = '<div class="no-data">No farmers registered yet. Please register first!</div>';
+                } else {
+                    container.innerHTML = data.farmers.map(farmer => {
+                        const profile = farmer.profile;
+                        
+                        return `
+                            <div class="farmer-card">
+                                <div class="farmer-header">
+                                    <div class="farmer-icon">👨‍🌾</div>
+                                    <div class="farmer-name">
+                                        <h2>${profile ? profile.name : farmer.username}</h2>
+                                        <p>Registered: ${new Date(farmer.createdAt).toLocaleDateString()}</p>
+                                    </div>
+                                </div>
+                                
+                                ${profile ? `
+                                    <div class="farmer-details">
+                                        <div class="detail-item">
+                                            <div class="detail-label">👤 Username</div>
+                                            <div class="detail-value">${farmer.username}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-label">📧 Email</div>
+                                            <div class="detail-value">${profile.email || 'Not provided'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-label">📱 Contact Number</div>
+                                            <div class="detail-value">${profile.contact_number || 'Not provided'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-label">🏞️ Land ID</div>
+                                            <div class="detail-value">${profile.land_id || 'Not provided'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-label">📏 Land Size</div>
+                                            <div class="detail-value">${profile.land_size || 'Not provided'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-label">📍 Location</div>
+                                            <div class="detail-value">${profile.location || 'Not provided'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-label">🌱 Soil Type</div>
+                                            <div class="detail-value">${profile.soil_type || 'Not provided'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-label">💧 Irrigation Type</div>
+                                            <div class="detail-value">${profile.irrigation_type || 'Not provided'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-label">🌾 Crop Grown</div>
+                                            <div class="detail-value">${profile.crop_name || 'Not provided'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-label">⚖️ Yield</div>
+                                            <div class="detail-value">${profile.yield || 'Not provided'}</div>
+                                        </div>
+                                    </div>
+                                    <a href="/investment-application" class="invest-btn">💰 Invest in this Farmer</a>
+                                ` : `
+                                    <div class="no-profile-notice">
+                                        📝 Profile not created yet. Cannot invest until farmer completes profile.
+                                    </div>
+                                `}
+                            </div>
+                        `;
+                    }).join('');
+                }
+                
+                document.getElementById('farmersLoading').style.display = 'none';
+                document.getElementById('farmersContainer').style.display = 'grid';
+
+            } catch (error) {
+                console.error('Error loading farmers:', error);
+                document.getElementById('farmersLoading').innerHTML = '<div class="no-data">Error loading data. Please refresh the page.</div>';
+            }
+        }
+
+        loadFarmers();
+    </script>
+</body>
+</html>

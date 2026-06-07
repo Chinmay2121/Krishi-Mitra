@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Investors - KRISHI MITRA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #0c4a6e;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .nav-buttons {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-buttons a {
+            display: inline-block;
+            padding: 12px 30px;
+            margin: 0 10px;
+            background: #0c4a6e;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nav-buttons a:hover {
+            background: #075985;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            font-size: 1.5em;
+            color: #0c4a6e;
+        }
+
+        .stats-box {
+            background: #0c4a6e;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stats-number {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stats-label {
+            font-size: 1.2em;
+        }
+
+        .investors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .investor-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .investor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .investor-icon {
+            font-size: 3em;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .investor-username {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #0c4a6e;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .investor-detail {
+            margin-bottom: 12px;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 6px;
+            font-size: 0.95em;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #0c4a6e;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: #444;
+        }
+
+        .no-profile {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 15px;
+            background: #fef3c7;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+            font-size: 1.3em;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💼 Registered Investors</h1>
+        
+        <div class="nav-buttons">
+            <a href="/farmerhome">← Back to Home</a>
+            <a href="/view-farmers">View Farmers</a>
+            <a href="/logout">Logout</a>
+        </div>
+
+        <div class="stats-box">
+            <div class="stats-number" id="totalInvestors">0</div>
+            <div class="stats-label">Total Registered Investors</div>
+        </div>
+
+        <div id="investorsLoading" class="loading">Loading investors data...</div>
+        <div id="investorsGrid" class="investors-grid" style="display: none;"></div>
+    </div>
+
+    <script>
+        async function loadInvestors() {
+            try {
+                const response = await fetch('/api/investors');
+                const data = await response.json();
+                
+                document.getElementById('totalInvestors').textContent = data.investors.length;
+
+                const grid = document.getElementById('investorsGrid');
+                
+                if (data.investors.length === 0) {
+                    grid.innerHTML = '<div class="no-data">No investors registered yet. Please register first!</div>';
+                    grid.style.display = 'block';
+                } else {
+                    grid.innerHTML = data.investors.map(investor => {
+                        const profile = investor.profile;
+                        return `
+                        <div class="investor-card">
+                            <div class="investor-icon">💼</div>
+                            <div class="investor-username">${investor.username}</div>
+                            
+                            ${profile ? `
+                                <div class="investor-detail">
+                                    <div class="detail-label">📧 Email:</div>
+                                    <div class="detail-value">${profile.email}</div>
+                                </div>
+                                
+                                <div class="investor-detail">
+                                    <div class="detail-label">📱 Phone:</div>
+                                    <div class="detail-value">${profile.phone}</div>
+                                </div>
+                                
+                                <div class="investor-detail">
+                                    <div class="detail-label">📍 Address:</div>
+                                    <div class="detail-value">${profile.address}</div>
+                                </div>
+                                
+                                ${profile.bio ? `
+                                <div class="investor-detail">
+                                    <div class="detail-label">ℹ️ About:</div>
+                                    <div class="detail-value">${profile.bio}</div>
+                                </div>
+                                ` : ''}
+                                
+                                <div class="investor-detail">
+                                    <div class="detail-label">📅 Joined:</div>
+                                    <div class="detail-value">${new Date(investor.createdAt).toLocaleDateString()}</div>
+                                </div>
+                            ` : `
+                                <div class="no-profile">📝 Profile not created yet</div>
+                                <div class="investor-detail" style="margin-top: 10px;">
+                                    <div class="detail-label">📅 Joined:</div>
+                                    <div class="detail-value">${new Date(investor.createdAt).toLocaleDateString()}</div>
+                                </div>
+                            `}
+                        </div>
+                        `;
+                    }).join('');
+                    grid.style.display = 'grid';
+                }
+                
+                document.getElementById('investorsLoading').style.display = 'none';
+
+            } catch (error) {
+                console.error('Error loading investors:', error);
+                document.getElementById('investorsLoading').innerHTML = '<div class="no-data">Error loading data. Please refresh the page.</div>';
+            }
+        }
+
+        loadInvestors();
+    </script>
+</body>
+</html>

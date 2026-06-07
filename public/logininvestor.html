@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRISHIMITRA - Investor Login</title>
+    <link rel="stylesheet" href="/css/login.css">
+</head>
+
+<body>
+    <div class="page-container">
+        <form action="/logininvestor" method="post" class="login-form">
+            <div class="login-container">
+                <div class="login-header">INVESTOR LOGIN</div>
+                <div class="form-content">
+                    <div class="input-group">
+                        <label for="username1">Username</label>
+                        <input type="text" id="username1" name="username1" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="password1">Password</label>
+                        <input type="password" id="password1" name="password1" required>
+                    </div>
+                    <div class="input-group">
+                        <button type="submit">Login</button>
+                    </div>
+                    <p id="error1"></p>
+                    <div class="signup-link">
+                        <p>Don't have an account? <a href="/signupinvestor">Sign Up</a></p>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</body>
+
+</html>
